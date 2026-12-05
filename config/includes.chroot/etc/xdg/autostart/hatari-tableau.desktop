@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=HATARI : état du poste
+Comment=Sauvegarde, pare-feu et antivirus en un coup d'oeil
+Exec=hatari-tableau
+Icon=hatari
+Categories=System;Security;
+Terminal=false
