@@ -1,2 +1,3 @@
 # Journal de construction
 
+- 2026-12-05 12:48 : build minimal OK, ISO 833M, SHA256 2bada57a47e832c2
