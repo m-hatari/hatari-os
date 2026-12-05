@@ -1,0 +1,10 @@
+# Bureau XFCE léger (objectif : tourner sur 2 Go de RAM)
+xserver-xorg
+lightdm
+lightdm-gtk-greeter
+xfce4
+xfce4-terminal
+mousepad
+network-manager
+network-manager-gnome
+fonts-dejavu-core
