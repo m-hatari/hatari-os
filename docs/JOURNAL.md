@@ -6,3 +6,4 @@
 - 2026-12-05 18:11 : build minimal OK, ISO 1.4G, SHA256 dfd0c72694289978
 - 2026-12-05 19:21 : build minimal OK, ISO 1.4G, SHA256 fcdfecd51e37d1bb
 - 2026-12-05 20:54 : build minimal OK, ISO 1.4G, SHA256 24624d6840f2b50b
+- 2026-12-05 21:49 : build minimal OK, ISO 1.5G, SHA256 60fceb8341bacd03
