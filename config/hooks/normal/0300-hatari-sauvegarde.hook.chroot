@@ -1,0 +1,6 @@
+#!/bin/sh
+set -e
+chown root:root /usr/local/bin/hatari-sauvegarde /etc/systemd/system/hatari-sauvegarde*
+chmod 644 /etc/systemd/system/hatari-sauvegarde*
+systemctl enable hatari-sauvegarde.timer hatari-sauvegarde-test.timer
+echo "HATARI: sauvegarde installée"

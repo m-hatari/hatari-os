@@ -1,0 +1,10 @@
+[Unit]
+Description=HATARI : test hebdomadaire de restauration
+ConditionPathExists=/etc/hatari/sauvegarde.conf
+After=hatari-sauvegarde.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/hatari-sauvegarde tester
+Nice=10
+IOSchedulingClass=idle

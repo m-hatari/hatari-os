@@ -1,0 +1,10 @@
+[Unit]
+Description=HATARI : test de restauration chaque vendredi à 13h00 (rattrapé si le PC était éteint)
+
+[Timer]
+OnCalendar=Fri *-*-* 13:00
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

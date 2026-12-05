@@ -1,0 +1,9 @@
+[Unit]
+Description=HATARI : sauvegarde chiffrée quotidienne
+ConditionPathExists=/etc/hatari/sauvegarde.conf
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/hatari-sauvegarde sauver
+Nice=10
+IOSchedulingClass=idle
