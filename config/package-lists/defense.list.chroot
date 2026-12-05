@@ -1,0 +1,6 @@
+# Socle défensif HATARI
+ufw
+clamav
+clamav-freshclam
+rkhunter
+aide

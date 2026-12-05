@@ -1,0 +1,20 @@
+#!/bin/sh
+set -e
+
+# Pare-feu : tout bloquer en entrée, autoriser en sortie, actif au démarrage.
+# (on ne peut pas lancer "ufw enable" pendant le build : on écrit la config)
+sed -i 's/^DEFAULT_INPUT_POLICY=.*/DEFAULT_INPUT_POLICY="DROP"/'   /etc/default/ufw
+sed -i 's/^DEFAULT_OUTPUT_POLICY=.*/DEFAULT_OUTPUT_POLICY="ACCEPT"/' /etc/default/ufw
+sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
+systemctl enable ufw.service
+
+# Antivirus : embarquer les signatures pour fonctionner hors-ligne.
+# Si le téléchargement échoue, le build continue (mise à jour plus tard).
+if freshclam --quiet --stdout; then
+  echo "HATARI: signatures ClamAV embarquées"
+else
+  echo "HATARI: ATTENTION signatures ClamAV non téléchargées"
+fi
+
+# Base de référence rkhunter (sera refaite sur le système installé)
+rkhunter --propupd --nocolors >/dev/null 2>&1 || true
