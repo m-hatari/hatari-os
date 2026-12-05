@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=HATARI Academy
+Comment=Formation à la cybersécurité, en français, sans Internet
+Exec=firefox-esr /usr/share/hatari/academy/index.html
+Icon=hatari
+Categories=Education;
+Terminal=false

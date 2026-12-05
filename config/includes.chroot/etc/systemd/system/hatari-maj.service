@@ -1,0 +1,10 @@
+[Unit]
+Description=HATARI : téléchargement des mises à jour (sans installer)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/hatari-maj telecharger
+Nice=15
+IOSchedulingClass=idle

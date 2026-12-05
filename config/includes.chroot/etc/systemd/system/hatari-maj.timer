@@ -1,0 +1,11 @@
+[Unit]
+Description=HATARI : recherche des mises à jour toutes les 6 heures
+
+[Timer]
+OnBootSec=20min
+OnCalendar=*-*-* 00/6:00
+Persistent=true
+RandomizedDelaySec=30min
+
+[Install]
+WantedBy=timers.target

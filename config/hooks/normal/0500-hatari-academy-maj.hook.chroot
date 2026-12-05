@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+chown -R root:root /usr/share/hatari /usr/local/bin/hatari-maj /usr/local/bin/hatari-tableau \
+  /usr/local/bin/hatari-sauvegarde /usr/share/applications/hatari-academy.desktop \
+  /etc/systemd/system/hatari-maj.service /etc/systemd/system/hatari-maj.timer
+chmod 644 /etc/systemd/system/hatari-maj.service /etc/systemd/system/hatari-maj.timer
+systemctl enable hatari-maj.timer
+test -f /usr/share/hatari/academy/index.html
+command -v firefox-esr >/dev/null
+echo "HATARI: academy et mises à jour installées"

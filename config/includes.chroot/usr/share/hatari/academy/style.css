@@ -1,0 +1,18 @@
+body{margin:0;font-family:"DejaVu Sans",sans-serif;background:#f4f7f5;color:#17241f;line-height:1.55}
+header{background:#0f1d1a;color:#fff;padding:18px 28px}
+header a{color:#7fd1ae;text-decoration:none}
+header h1{margin:4px 0 0;font-size:24px}
+main{max-width:820px;margin:0 auto;padding:20px 28px 60px}
+h2{color:#0f5c44;margin-top:30px}
+.encadre{background:#fff;border-left:5px solid #2e9e6b;padding:12px 18px;margin:16px 0;border-radius:4px}
+.alerte{border-left-color:#d64545}
+.exemple{background:#fffbea;border:1px dashed #c9a227;padding:12px 18px;margin:14px 0;font-family:"DejaVu Sans Mono",monospace;font-size:14px;white-space:pre-wrap}
+.modules a{display:block;background:#fff;margin:10px 0;padding:14px 18px;border-radius:6px;color:#17241f;text-decoration:none;border:1px solid #d6e2dc}
+.modules a:hover{border-color:#2e9e6b}
+.modules b{color:#0f5c44}
+.quiz{background:#fff;padding:14px 18px;border-radius:6px;border:1px solid #d6e2dc;margin:14px 0}
+.quiz button{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px;border:1px solid #c5d3cc;background:#f8fbf9;border-radius:4px;font-size:15px;cursor:pointer}
+.quiz button.bon{background:#d8f2e5;border-color:#2e9e6b}
+.quiz button.faux{background:#f9dede;border-color:#d64545}
+.reponse{display:none;margin-top:8px;font-style:italic}
+footer{color:#6b7c75;font-size:13px;text-align:center;padding:20px}
