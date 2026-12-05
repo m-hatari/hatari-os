@@ -1,0 +1,23 @@
+# Produits du build (jamais dans Git)
+.build/
+cache/
+chroot/
+binary/
+local/
+*.iso
+*.img
+*.log
+*.contents
+*.files
+*.packages
+*.zsync
+*.sha256
+chroot.*
+binary.*
+# Fichiers générés par lb config
+config/binary
+config/bootstrap
+config/chroot
+config/common
+config/source
+config/build

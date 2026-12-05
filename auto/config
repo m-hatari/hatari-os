@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+lb config noauto \
+  --mode debian \
+  --distribution trixie \
+  --archive-areas "main non-free-firmware" \
+  --binary-images iso-hybrid \
+  --iso-application "HATARI OS" \
+  --iso-publisher "HATARI OS" \
+  --iso-volume "HATARI_OS" \
+  "${@}"
