@@ -21,3 +21,5 @@ config/chroot
 config/common
 config/source
 config/build
+# Regénéré à chaque build
+config/includes.chroot/etc/hatari-release

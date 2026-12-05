@@ -1,0 +1,41 @@
+#!/bin/sh
+set -e
+
+# Nos fichiers ajoutés appartiennent à root
+chown -R root:root /usr/share/backgrounds/hatari /usr/local/bin/hatari-test-antivirus \
+  /etc/modprobe.d/hatari-sans-disquette.conf /etc/hatari-release
+
+# Identité du système (dpkg-divert : une mise à jour Debian ne l'écrasera pas)
+. /etc/hatari-release
+dpkg-divert --local --no-rename --add /usr/lib/os-release
+cat > /usr/lib/os-release <<EOF
+PRETTY_NAME="HATARI OS ${HATARI_VERSION} (base Debian 13)"
+NAME="HATARI OS"
+VERSION_ID="${HATARI_VERSION}"
+VERSION="${HATARI_VERSION} (trixie)"
+VERSION_CODENAME=trixie
+ID=hatari
+ID_LIKE=debian
+EOF
+ln -sf ../usr/lib/os-release /etc/os-release
+printf 'HATARI OS %s \\n \\l\n\n' "${HATARI_VERSION}" > /etc/issue
+printf 'HATARI OS %s\n' "${HATARI_VERSION}" > /etc/issue.net
+
+# Fond d'écran : tous les fonds XFCE fournis sont remplacés par celui de HATARI
+for f in /usr/share/backgrounds/xfce/*; do
+  [ -f "$f" ] || continue
+  case "$f" in *.distrib) continue ;; esac
+  dpkg-divert --local --rename --add "$f"
+  case "$f" in
+    *.svg) cp /usr/share/backgrounds/hatari/hatari-fond.svg "$f" ;;
+    *)     cp /usr/share/backgrounds/hatari/hatari-fond.png "$f" ;;
+  esac
+done
+
+# Écran de connexion et de verrouillage
+if [ -f /etc/lightdm/lightdm-gtk-greeter.conf ]; then
+  sed -i 's|^#\?background=.*|background=/usr/share/backgrounds/hatari/hatari-fond.png|' /etc/lightdm/lightdm-gtk-greeter.conf
+  grep -q '^background=' /etc/lightdm/lightdm-gtk-greeter.conf || \
+    printf '[greeter]\nbackground=/usr/share/backgrounds/hatari/hatari-fond.png\n' >> /etc/lightdm/lightdm-gtk-greeter.conf
+fi
+echo "HATARI: identité appliquée"
