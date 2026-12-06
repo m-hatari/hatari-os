@@ -1,0 +1,3 @@
+# HATARI Sentinelle : réseau (arp-scan) et alertes sur le bureau (notify-send)
+arp-scan
+libnotify-bin

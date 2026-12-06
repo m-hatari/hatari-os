@@ -1,0 +1,2 @@
+# HATARI Sentinelle : chaque clé USB branchée est analysée par l'antivirus
+ACTION=="add", SUBSYSTEM=="block", ENV{ID_BUS}=="usb", ENV{ID_FS_USAGE}=="filesystem", TAG+="systemd", ENV{SYSTEMD_WANTS}+="hatari-usb@%k.service"

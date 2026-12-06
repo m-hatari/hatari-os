@@ -1,0 +1,10 @@
+[Unit]
+Description=HATARI Sentinelle : surveillance des appareils du réseau
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/hatari-sentinelle-reseau
+Nice=15
+TimeoutStartSec=5min

@@ -1,0 +1,11 @@
+[Unit]
+Description=HATARI Sentinelle : analyse antivirus de la clé USB %I
+BindsTo=dev-%i.device
+After=dev-%i.device
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/hatari-usb-analyse /dev/%I
+TimeoutStartSec=50min
+Nice=10
+IOSchedulingClass=idle

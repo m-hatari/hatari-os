@@ -1,0 +1,22 @@
+#!/bin/sh
+# HATARI Sentinelle : clés USB analysées, nouveaux appareils signalés
+set -e
+for f in /usr/local/sbin/hatari-usb-analyse /usr/local/sbin/hatari-sentinelle-reseau /usr/local/bin/hatari-tableau; do
+  chown root:root "$f"; chmod 755 "$f"
+done
+chown -R root:root /usr/local/lib/hatari /etc/hatari/sentinelle.conf /etc/udev/rules.d/90-hatari-usb.rules \
+  /etc/systemd/system/hatari-usb@.service /etc/systemd/system/hatari-reseau.service /etc/systemd/system/hatari-reseau.timer
+chmod 644 /usr/local/lib/hatari/sentinelle-commun.sh /etc/hatari/sentinelle.conf /etc/udev/rules.d/90-hatari-usb.rules \
+  /etc/systemd/system/hatari-usb@.service /etc/systemd/system/hatari-reseau.service /etc/systemd/system/hatari-reseau.timer
+systemctl enable hatari-reseau.timer
+mkdir -p /var/lib/hatari /var/log/hatari; chmod 755 /var/lib/hatari /var/log/hatari
+manque=""
+for c in clamscan arp-scan notify-send runuser findmnt lsblk blkid; do command -v "$c" >/dev/null 2>&1 || manque="$manque $c"; done
+[ -z "$manque" ] || echo "HATARI: ATTENTION commandes absentes pour la Sentinelle :$manque"
+if command -v udevadm >/dev/null 2>&1 && udevadm verify --help >/dev/null 2>&1; then
+  udevadm verify /etc/udev/rules.d/90-hatari-usb.rules >/dev/null 2>&1 || echo "HATARI: ATTENTION règle udev USB refusée par udevadm verify"
+fi
+bash -n /usr/local/sbin/hatari-usb-analyse
+bash -n /usr/local/sbin/hatari-sentinelle-reseau
+python3 -m py_compile /usr/local/bin/hatari-tableau && rm -rf /usr/local/bin/__pycache__
+echo "HATARI: sentinelle installée (clés USB + réseau, minuterie $(systemctl is-enabled hatari-reseau.timer 2>/dev/null))"

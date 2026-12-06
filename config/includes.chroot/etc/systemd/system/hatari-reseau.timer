@@ -1,0 +1,9 @@
+[Unit]
+Description=HATARI Sentinelle : appareils du réseau, toutes les 10 minutes
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=10min
+
+[Install]
+WantedBy=timers.target
