@@ -1,0 +1,97 @@
+#!/bin/sh
+# HATARI : allègement de l'image.
+#  1) retire les firmware de serveurs / datacenter / matériel embarqué
+#     (on garde Wi-Fi, son, cartes graphiques des PC de bureau)
+#  2) retire quelques bibliothèques lourdes arrivées en « recommandés »
+#  3) supprime la documentation, les pages de manuel et les traductions
+#     autres que français et anglais (les fichiers copyright sont gardés)
+# Sécurité : un paquet n'est retiré que si cela n'emporte aucun paquet
+# installé volontairement (liste HATARI) ni aucun paquet protégé.
+set -e
+set -f   # pas d'expansion de fichiers : les motifs servent seulement à « case »
+export DEBIAN_FRONTEND=noninteractive
+
+MOTIFS="firmware-netronome firmware-nvidia-tesla-* firmware-marvell-prestera
+firmware-qcom-soc firmware-ti-connectivity firmware-cavium firmware-qlogic
+firmware-bnx2 firmware-bnx2x firmware-myricom firmware-netxen firmware-siano
+firmware-ivtv firmware-libertas firmware-samsung firmware-mellanox*
+libgdal[0-9]* libruby[0-9]*"
+PROTEGES='^(xfce4|thunar|tumbler|lightdm|network-manager|firefox|clamav|ufw|rkhunter|aide|restic|python3|gir1\.2|xserver-xorg|xorg|pipewire|pulseaudio|wireplumber|linux-image|systemd|live-|locales|console-setup|keyboard-configuration|mousepad|fonts-|task-|apt|dpkg|sudo|bash|libc6)'
+MAX=15
+
+INSTALLES="$(dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' | awk '$1=="ii"{print $2}')"
+MANUELS="$(apt-mark showmanual)"
+
+# Les firmware gardés deviennent « voulus » : rien ne pourra les emporter
+for p in $(printf '%s\n' "$INSTALLES" | grep '^firmware-'); do
+  garde=1
+  for m in $MOTIFS; do case "$p" in $m) garde=0 ;; esac; done
+  if [ "$garde" = 1 ]; then apt-mark manual "$p" >/dev/null; fi
+done
+MANUELS="$(apt-mark showmanual)"
+
+retirer() {
+  p="$1"
+  sim="$(apt-get -s purge "$p" 2>/dev/null)"
+  if printf '%s\n' "$sim" | grep -q '^Inst '; then echo "HATARI: garde $p (il faudrait installer un remplaçant)"; return 0; fi
+  liste="$(printf '%s\n' "$sim" | awk '/^(Purg|Remv) /{print $2}')"
+  [ -n "$liste" ] || return 0
+  n=$(printf '%s\n' "$liste" | wc -l)
+  if [ "$n" -gt "$MAX" ]; then echo "HATARI: garde $p (emporterait $n paquets)"; return 0; fi
+  for a in $liste; do
+    [ "$a" = "$p" ] && continue
+    case "$a" in firmware-linux|firmware-linux-nonfree) continue ;; esac
+    if printf '%s\n' "$MANUELS" | grep -qx "$a" || printf '%s\n' "$a" | grep -Eq "$PROTEGES"; then
+      echo "HATARI: garde $p (emporterait $a)"; return 0
+    fi
+  done
+  apt-get purge -y -q "$p" >/dev/null
+  echo "HATARI: retiré $p ($n paquet(s) : $(printf '%s ' $liste))"
+}
+
+for p in $INSTALLES; do
+  for m in $MOTIFS; do
+    case "$p" in $m) if dpkg-query -W -f='${db:Status-Abbrev}' "$p" 2>/dev/null | grep -q '^ii'; then retirer "$p"; fi ;; esac
+  done
+done
+
+# Dépendances devenues inutiles (même contrôle de sécurité)
+orphelins="$(apt-get -s autoremove --purge 2>/dev/null | awk '/^(Purg|Remv) /{print $2}')"
+if [ -n "$orphelins" ]; then
+  if printf '%s\n' "$orphelins" | grep -Eq "$PROTEGES" || [ "$(printf '%s\n' "$orphelins" | wc -l)" -gt 40 ]; then
+    echo "HATARI: dépendances inutiles gardées par prudence : $(printf '%s ' $orphelins)"
+  else
+    apt-get autoremove --purge -y -q >/dev/null
+    echo "HATARI: dépendances inutiles retirées : $(printf '%s ' $orphelins)"
+  fi
+fi
+
+# Documentation, manuels, traductions (copyright et liens gardés)
+avant=$(du -sm /usr/share/doc /usr/share/man /usr/share/info /usr/share/locale /usr/share/help 2>/dev/null | awk '{s+=$1} END {print s+0}')
+find /usr/share/doc -mindepth 2 -type f ! -name copyright -delete
+find /usr/share/doc -mindepth 1 -type d -empty -delete
+set +f
+rm -rf /usr/share/man/* /usr/share/info/*
+for d in /usr/share/locale/*/ /usr/share/help/*/; do
+  [ -d "$d" ] || continue
+  case "$(basename "$d")" in fr|fr_*|en|en_*|C) ;; *) rm -rf "$d" ;; esac
+done
+apres=$(du -sm /usr/share/doc /usr/share/man /usr/share/info /usr/share/locale /usr/share/help 2>/dev/null | awk '{s+=$1} END {print s+0}')
+
+# Même règle pour les futures mises à jour
+mkdir -p /etc/dpkg/dpkg.cfg.d
+cat > /etc/dpkg/dpkg.cfg.d/hatari-allegement <<'DPKG'
+# HATARI : ne pas installer documentation, manuels et traductions inutiles
+path-exclude=/usr/share/doc/*
+path-include=/usr/share/doc/*/copyright
+path-exclude=/usr/share/man/*
+path-exclude=/usr/share/info/*
+path-exclude=/usr/share/locale/*
+path-include=/usr/share/locale/fr*
+path-include=/usr/share/locale/en*
+path-include=/usr/share/locale/locale.alias
+DPKG
+
+# Les empreintes de rkhunter doivent refléter le système final
+rkhunter --propupd --nocolors >/dev/null 2>&1 || true
+echo "HATARI: allègement terminé (documentation : $avant Mo -> $apres Mo)"
