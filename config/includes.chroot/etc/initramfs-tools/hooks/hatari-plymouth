@@ -1,0 +1,14 @@
+#!/bin/sh
+# HATARI : remet le logo HATARI dans l'écran de démarrage.
+# Le crochet « plymouth » de Debian remplace le filigrane de tout thème
+# par le logo Debian ; on passe juste après lui pour remettre le nôtre.
+PREREQ="plymouth"
+prereqs() { echo "$PREREQ"; }
+case "$1" in
+  prereqs) prereqs; exit 0 ;;
+esac
+T=/usr/share/plymouth/themes/hatari
+if [ -n "${DESTDIR}" ] && [ -d "${DESTDIR}${T}" ] && [ -f "${T}/watermark.png" ]; then
+  cp "${T}/watermark.png" "${DESTDIR}${T}/watermark.png"
+fi
+exit 0

@@ -17,6 +17,28 @@ if ! ls /usr/lib/*/xfce4/panel/plugins/libwhiskermenu.so >/dev/null 2>&1; then
   echo "HATARI: ATTENTION Whisker Menu absent, menu classique utilisé"
 fi
 grep -q '@@' /etc/xdg/xfce4/panel/default.xml && { echo "HATARI: ERREUR barre incomplète"; exit 1; }
+# Retirer de la barre les greffons qui ne sont pas installés (sinon XFCE
+# affiche « Impossible de charger le greffon » au premier démarrage)
+if command -v python3 >/dev/null 2>&1; then
+python3 - <<'PY'
+import os, xml.etree.ElementTree as ET
+f = "/etc/xdg/xfce4/panel/default.xml"
+arbre = ET.parse(f); racine = arbre.getroot()
+greffons = racine.find("./property[@name='plugins']")
+absents = []
+for g in list(greffons):
+    nom = g.get("value")
+    if not os.path.exists("/usr/share/xfce4/panel/plugins/%s.desktop" % nom):
+        absents.append((g.get("name").split("-")[1], nom)); greffons.remove(g)
+ids = {n for n, _ in absents}
+for liste in racine.iter("property"):
+    if liste.get("name") == "plugin-ids":
+        for v in list(liste):
+            if v.get("value") in ids: liste.remove(v)
+arbre.write(f, encoding="UTF-8", xml_declaration=True)
+print("HATARI: barre : greffons absents retirés : %s" % (", ".join(n for _, n in absents) or "aucun"))
+PY
+fi
 
 # Icônes distinctes pour l'état du poste et l'Academy
 for f in /usr/share/applications/hatari-tableau.desktop /etc/xdg/autostart/hatari-tableau.desktop; do
@@ -59,6 +81,7 @@ if [ -f "$D/hatari.plymouth" ] && command -v plymouthd >/dev/null 2>&1; then
   if ! { command -v plymouth-set-default-theme >/dev/null 2>&1 && plymouth-set-default-theme hatari; }; then
     printf '[Daemon]\nTheme=hatari\n' > /etc/plymouth/plymouthd.conf
   fi
+  if [ -f /etc/initramfs-tools/hooks/hatari-plymouth ]; then chmod 755 /etc/initramfs-tools/hooks/hatari-plymouth; fi
   if update-initramfs -u -k all >/tmp/hatari-initramfs.log 2>&1; then
     echo "HATARI: démarrage animé installé (thème $(plymouth-set-default-theme 2>/dev/null || echo hatari))"
   else
