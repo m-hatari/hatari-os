@@ -1,6 +1,6 @@
 [Plymouth Theme]
 Name=HATARI
-Description=Démarrage HATARI OS
+Description=Démarrage HATARI
 ModuleName=two-step
 
 [two-step]

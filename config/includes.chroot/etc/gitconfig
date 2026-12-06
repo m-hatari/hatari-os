@@ -1,0 +1,7 @@
+# HATARI : réglages Git par défaut pour tous les utilisateurs
+[init]
+	defaultBranch = main
+[color]
+	ui = auto
+[pull]
+	rebase = false

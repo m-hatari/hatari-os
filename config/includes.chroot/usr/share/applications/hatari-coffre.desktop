@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Coffre-fort
+GenericName=Dossier chiffré
+Comment=Ranger tes papiers sensibles dans un dossier chiffré par mot de passe
+Exec=hatari-coffre
+Icon=accessories-safe
+Terminal=false
+StartupNotify=true
+Categories=Utility;Security;
+Keywords=coffre;chiffrement;secret;confidentiel;mot de passe;

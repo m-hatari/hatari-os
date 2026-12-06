@@ -9,8 +9,8 @@ chown -R root:root /usr/share/backgrounds/hatari /usr/local/bin/hatari-test-anti
 . /etc/hatari-release
 dpkg-divert --local --no-rename --add /usr/lib/os-release
 cat > /usr/lib/os-release <<EOF
-PRETTY_NAME="HATARI OS ${HATARI_VERSION} (base Debian 13)"
-NAME="HATARI OS"
+PRETTY_NAME="HATARI ${HATARI_VERSION} (base Debian 13)"
+NAME="HATARI"
 VERSION_ID="${HATARI_VERSION}"
 VERSION="${HATARI_VERSION} (trixie)"
 VERSION_CODENAME=trixie
@@ -18,8 +18,8 @@ ID=hatari
 ID_LIKE=debian
 EOF
 ln -sf ../usr/lib/os-release /etc/os-release
-printf 'HATARI OS %s \\n \\l\n\n' "${HATARI_VERSION}" > /etc/issue
-printf 'HATARI OS %s\n' "${HATARI_VERSION}" > /etc/issue.net
+printf 'HATARI %s \\n \\l\n\n' "${HATARI_VERSION}" > /etc/issue
+printf 'HATARI %s\n' "${HATARI_VERSION}" > /etc/issue.net
 
 # Fond d'écran : tous les fonds XFCE fournis sont remplacés par celui de HATARI
 for f in /usr/share/backgrounds/xfce/*; do

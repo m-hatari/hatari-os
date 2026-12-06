@@ -5,9 +5,9 @@ lb config noauto \
   --distribution trixie \
   --archive-areas "main non-free-firmware" \
   --binary-images iso-hybrid \
-  --iso-application "HATARI OS" \
-  --iso-publisher "HATARI OS" \
-  --iso-volume "HATARI_OS" \
+  --iso-application "HATARI" \
+  --iso-publisher "HATARI" \
+  --iso-volume "HATARI" \
   --bootappend-live "boot=live components quiet splash locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Africa/Kinshasa hostname=hatari username=hatari user-fullname=HATARI" \
   --bootappend-live-failsafe "boot=live components memtest noapic noapm nodma nomce nosmp nosplash vga=788 locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Africa/Kinshasa hostname=hatari username=hatari user-fullname=HATARI" \
   "${@}"

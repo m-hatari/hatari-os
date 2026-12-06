@@ -1,4 +1,4 @@
-/* HATARI OS : touche de vert sur le theme Arc-Dark */
+/* HATARI : touche de vert sur le theme Arc-Dark */
 @define-color hatari_vert #2e9e6b;
 @define-color hatari_vert_clair #3fbf84;
 selection, *:selected, *:selected:focus,

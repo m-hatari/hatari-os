@@ -1,0 +1,65 @@
+#!/bin/sh
+# HATARI : Atelier (Geany, Python, Git), coffre-fort chiffré, KeePassXC, nom « HATARI »
+set -e
+chown root:root /usr/local/bin/hatari-coffre /usr/local/bin/hatari-tableau \
+  /usr/share/applications/hatari-coffre.desktop /etc/gitconfig
+chmod 755 /usr/local/bin/hatari-coffre /usr/local/bin/hatari-tableau
+chmod 644 /usr/share/applications/hatari-coffre.desktop /etc/gitconfig
+chown -R root:root /etc/skel/Atelier /etc/skel/.config/keepassxc
+chmod 755 /etc/skel/Atelier /etc/skel/Atelier/bonjour.py
+chmod 644 /etc/skel/Atelier/LISEZMOI.txt /etc/skel/.config/keepassxc/keepassxc.ini
+
+# Icône du coffre : celle de Papirus, sinon une icône standard
+if ! ls /usr/share/icons/Papirus/*/apps/accessories-safe.svg >/dev/null 2>&1; then
+  sed -i 's/^Icon=.*/Icon=dialog-password/' /usr/share/applications/hatari-coffre.desktop
+  sed -i 's/set_icon_name("accessories-safe")/set_icon_name("dialog-password")/' /usr/local/bin/hatari-coffre
+  echo "HATARI: ATTENTION icône accessories-safe absente, icône standard utilisée"
+fi
+
+# Menu Démarrer : vrais noms des lanceurs KeePassXC et Geany
+PANNEAU=/etc/xdg/xfce4/panel/default.xml
+lanceur() {
+  for n in "$@"; do
+    if [ -f "/usr/share/applications/$n" ]; then echo "$n"; return 0; fi
+  done
+  return 0
+}
+placer() {
+  if [ -n "$2" ]; then sed -i "s/__$1__/$2/g" "$PANNEAU"
+  else sed -i "/__$1__/d" "$PANNEAU"; echo "HATARI: ATTENTION lanceur $1 introuvable, retiré du menu"; fi
+}
+KP="$(lanceur org.keepassxc.KeePassXC.desktop keepassxc.desktop)"
+GE="$(lanceur org.geany.Geany.desktop geany.desktop)"
+placer KEEPASSXC "$KP"
+placer GEANY "$GE"
+python3 -c "import xml.etree.ElementTree as E; E.parse('$PANNEAU')"
+
+# Nom « HATARI » partout (fichiers HATARI seulement : ceux qui contiennent le mot)
+for f in $(grep -rIl 'HATARI[ ]OS' /etc /usr/local /usr/share/hatari /usr/share/applications /usr/lib/os-release 2>/dev/null || true); do
+  sed -i --follow-symlinks -e 's| - HATARI[ ]OS</footer>|</footer>|g' -e 's/HATARI[ ]OS/HATARI/g' "$f"
+  echo "HATARI: nom corrigé dans $f"
+done
+
+manque=""
+for c in geany git python3 keepassxc gocryptfs gocryptfs-xray fusermount3; do
+  command -v "$c" >/dev/null 2>&1 || manque="$manque $c"
+done
+python3 -c 'import venv, ensurepip' 2>/dev/null || manque="$manque python3-venv"
+[ -z "$manque" ] || echo "HATARI: ATTENTION commandes absentes pour l'atelier ou le coffre :$manque"
+[ -u "$(command -v fusermount3 || echo /usr/bin/fusermount3)" ] || echo "HATARI: ATTENTION fusermount3 sans droit setuid : le coffre ne pourra pas s'ouvrir"
+
+# Essai du coffre sans monter : création + lecture de la clé de secours
+essai=$(mktemp -d)
+if echo 'essai-hatari-2026' | gocryptfs -init -q -- "$essai" >/dev/null 2>&1 &&
+   [ "$(echo 'essai-hatari-2026' | gocryptfs-xray -dumpmasterkey "$essai/gocryptfs.conf" 2>/dev/null | tail -1 | tr -cd '0-9a-f' | wc -c)" = 64 ]; then
+  coffre="essai de chiffrement OK"
+else
+  coffre="ESSAI DE CHIFFREMENT RATÉ"
+  echo "HATARI: ATTENTION gocryptfs ne fonctionne pas dans le système construit"
+fi
+rm -rf "$essai"
+
+python3 -m py_compile /usr/local/bin/hatari-coffre /usr/local/bin/hatari-tableau
+rm -rf /usr/local/bin/__pycache__
+. /usr/lib/os-release
+echo "HATARI: atelier et coffre installés ($coffre, système « $PRETTY_NAME »)"

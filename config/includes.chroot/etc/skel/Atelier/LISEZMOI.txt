@@ -1,0 +1,25 @@
+ATELIER HATARI : écrire tes propres programmes, sans Internet
+=============================================================
+
+Geany (menu > Développement > Geany) : l'éditeur de code.
+  - Ouvre bonjour.py, puis appuie sur F5 pour le lancer.
+  - F8 vérifie le programme sans le lancer.
+
+Python 3 : le langage installé.
+  Dans un terminal :
+    cd ~/Atelier
+    python3 bonjour.py
+  Pour un projet avec ses propres modules :
+    python3 -m venv mon-env
+    source mon-env/bin/activate
+    pip install nom-du-module      (demande Internet)
+
+Git : garder l'historique de ton travail.
+    git init
+    git config --global user.name  "Ton nom"
+    git config --global user.email "toi@exemple.com"
+    git add .
+    git commit -m "Première version"
+
+Tes mots de passe : menu > Accessoires > KeePassXC (coffre à mots de passe).
+Tes papiers sensibles : menu > Coffre-fort (dossier chiffré).

@@ -1,0 +1,4 @@
+# HATARI Coffre : dossier chiffré (gocryptfs) et coffre à mots de passe
+gocryptfs
+fuse3
+keepassxc-minimal
