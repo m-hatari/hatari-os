@@ -1,0 +1,20 @@
+#!/bin/sh
+# HATARI : dernières phrases anglaises du menu de démarrage (sans accents :
+# l'écran de démarrage ne sait pas les afficher)
+set -e
+if [ ! -d isolinux ] && [ ! -d boot ] && [ -d binary ]; then cd binary; fi
+[ -d isolinux ] || [ -d boot ] || { echo "HATARI: dossier binary introuvable ($(pwd))" >&2; exit 1; }
+n=0
+for f in $(find isolinux boot -type f \( -name '*.cfg' -o -name 'theme.txt' \) 2>/dev/null); do
+  sed -i \
+    -e 's/^\([[:space:]]*menu tabmsg\).*/\1 Entree : demarrer    Tab : modifier la ligne/' \
+    -e 's/Press ENTER to boot or TAB to edit a menu entry/Entree : demarrer    Tab : modifier la ligne/g' \
+    -e 's/Advanced options/Options avancees/g' \
+    -e 's/Memory Diagnostic Tool (memtest86+)/Test de la memoire/g' \
+    -e 's/Memory Diagnostic Test/Test de la memoire/g' \
+    -e 's/Hardware Detection Tool (HDT)/Detection du materiel/g' \
+    "$f"
+  n=$((n + 1))
+done
+reste=$(grep -rhoi 'press enter[^"]*' isolinux boot 2>/dev/null | head -1 || true)
+echo "HATARI: menu de démarrage traduit ($n fichier(s))${reste:+, reste en anglais : $reste}"

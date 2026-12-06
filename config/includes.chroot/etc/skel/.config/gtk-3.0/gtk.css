@@ -1,0 +1,36 @@
+/* HATARI OS : touche de vert sur le theme Arc-Dark */
+@define-color hatari_vert #2e9e6b;
+@define-color hatari_vert_clair #3fbf84;
+selection, *:selected, *:selected:focus,
+treeview.view:selected, iconview:selected, flowbox flowboxchild:selected,
+row:selected, menuitem:hover, menu menuitem:hover, .menuitem:hover,
+calendar:selected, entry selection, textview text selection {
+  background-color: @hatari_vert; color: #ffffff;
+}
+button.suggested-action, button.default {
+  background-image: none; background-color: @hatari_vert; border-color: #23784f; color: #ffffff;
+}
+button.suggested-action:hover { background-color: @hatari_vert_clair; }
+entry:focus, spinbutton:focus { border-color: @hatari_vert; }
+progressbar progress, scale highlight, levelbar block.filled {
+  background-image: none; background-color: @hatari_vert; border-color: @hatari_vert;
+}
+check:checked, radio:checked, switch:checked {
+  background-color: @hatari_vert; border-color: @hatari_vert;
+}
+notebook > header tab:checked { box-shadow: inset 0 -2px @hatari_vert; }
+/* Barre du bas : boutons arrondis */
+.xfce4-panel button { border-radius: 8px; }
+.xfce4-panel button:hover { background-color: rgba(46,158,107,0.25); }
+.xfce4-panel button:checked { background-color: rgba(46,158,107,0.40); }
+/* Menu Whisker */
+#whiskermenu-window { background-color: rgba(14,26,23,0.97); border-radius: 12px; }
+#whiskermenu-window entry { border-radius: 18px; padding: 6px 12px; }
+#whiskermenu-window button:checked, #whiskermenu-window button:checked:hover {
+  background-image: none; background-color: @hatari_vert; color: #ffffff; border-color: @hatari_vert;
+}
+#whiskermenu-window scrolledwindow, #whiskermenu-window iconview, #whiskermenu-window treeview {
+  background-color: #16231f;
+}
+#whiskermenu-window iconview:hover, #whiskermenu-window treeview:hover { background-color: rgba(46,158,107,0.25); }
+#whiskermenu-window entry, #whiskermenu-window entry:focus { border-color: @hatari_vert; box-shadow: none; }

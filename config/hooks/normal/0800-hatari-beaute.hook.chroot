@@ -1,0 +1,71 @@
+#!/bin/sh
+# HATARI : beauté (thème, icônes, police, barre, menu, démarrage animé)
+set -e
+manque=""
+for p in arc-theme papirus-icon-theme fonts-inter xfce4-whiskermenu-plugin plymouth plymouth-themes librsvg2-common pciutils; do
+  dpkg-query -W -f='${db:Status-Abbrev}' "$p" 2>/dev/null | grep -q '^ii' || manque="$manque $p"
+done
+[ -z "$manque" ] || echo "HATARI: ATTENTION paquets absents :$manque"
+
+# Navigateur de la barre et des favoris
+NAV=xfce4-web-browser.desktop
+[ -f /usr/share/applications/firefox-esr.desktop ] && NAV=firefox-esr.desktop
+sed -i "s/@@NAVIGATEUR@@/$NAV/g" /etc/xdg/xfce4/panel/default.xml
+# Sans Whisker Menu, on garde le menu classique plutôt qu'un trou dans la barre
+if ! ls /usr/lib/*/xfce4/panel/plugins/libwhiskermenu.so >/dev/null 2>&1; then
+  sed -i 's/value="whiskermenu">/value="applicationsmenu">/' /etc/xdg/xfce4/panel/default.xml
+  echo "HATARI: ATTENTION Whisker Menu absent, menu classique utilisé"
+fi
+grep -q '@@' /etc/xdg/xfce4/panel/default.xml && { echo "HATARI: ERREUR barre incomplète"; exit 1; }
+
+# Icônes distinctes pour l'état du poste et l'Academy
+for f in /usr/share/applications/hatari-tableau.desktop /etc/xdg/autostart/hatari-tableau.desktop; do
+  if [ -f "$f" ]; then sed -i 's/^Icon=.*/Icon=security-high/' "$f"; fi
+done
+if [ -f /usr/share/applications/hatari-academy.desktop ]; then
+  sed -i 's/^Icon=.*/Icon=applications-education/' /usr/share/applications/hatari-academy.desktop
+fi
+T=/usr/local/bin/hatari-tableau
+if [ -f "$T" ] && ! grep -q 'set_icon_name' "$T"; then
+  sed -i 's/^\([[:space:]]*\)fen = Gtk.Window(title="HATARI : état du poste")$/&\n\1fen.set_icon_name("security-high")/' "$T"
+fi
+
+# Fond d'écran : la nouvelle image remplace tous les fonds XFCE
+for f in /usr/share/backgrounds/xfce/*; do
+  [ -f "$f" ] || continue
+  case "$f" in *.distrib) continue ;; esac
+  cp /usr/share/backgrounds/hatari/hatari-fond.png "$f"
+done
+
+# Écran de connexion assorti
+G=/etc/lightdm/lightdm-gtk-greeter.conf
+if [ -f "$G" ]; then
+  grep -q '^\[greeter\]' "$G" || printf '[greeter]\n' >> "$G"
+  for kv in "theme-name=Arc-Dark" "icon-theme-name=Papirus-Dark" "font-name=Inter 11" \
+            "background=/usr/share/backgrounds/hatari/hatari-fond.png" "user-background=false" \
+            "clock-format=%A %d %B, %H:%M"; do
+    k="${kv%%=*}"
+    if grep -q "^#\?$k=" "$G"; then sed -i "s|^#\?$k=.*|$kv|" "$G"; else sed -i "/^\[greeter\]/a $kv" "$G"; fi
+  done
+fi
+
+# Démarrage animé (Plymouth)
+D=/usr/share/plymouth/themes/hatari
+if [ -f "$D/hatari.plymouth" ] && command -v plymouthd >/dev/null 2>&1; then
+  for f in bullet entry lock capslock keyboard keymap-render; do
+    if [ -f /usr/share/plymouth/themes/spinner/$f.png ]; then cp /usr/share/plymouth/themes/spinner/$f.png "$D/"; fi
+  done
+  mkdir -p /etc/plymouth
+  if ! { command -v plymouth-set-default-theme >/dev/null 2>&1 && plymouth-set-default-theme hatari; }; then
+    printf '[Daemon]\nTheme=hatari\n' > /etc/plymouth/plymouthd.conf
+  fi
+  if update-initramfs -u -k all >/tmp/hatari-initramfs.log 2>&1; then
+    echo "HATARI: démarrage animé installé (thème $(plymouth-set-default-theme 2>/dev/null || echo hatari))"
+  else
+    echo "HATARI: ATTENTION initramfs non régénéré, voir la suite :"; tail -5 /tmp/hatari-initramfs.log
+  fi
+  rm -f /tmp/hatari-initramfs.log
+else
+  echo "HATARI: ATTENTION Plymouth absent, pas de démarrage animé"
+fi
+echo "HATARI: beauté installée (navigateur $NAV)"
