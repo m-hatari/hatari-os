@@ -59,6 +59,7 @@
       <property name="default-category" type="int" value="0"/>
       <property name="recent-items-max" type="int" value="8"/>
       <property name="favorites" type="array">
+        <value type="string" value="hatari-installer.desktop"/>
         <value type="string" value="hatari-tableau.desktop"/>
         <value type="string" value="hatari-academy.desktop"/>
         <value type="string" value="hatari-coffre.desktop"/>

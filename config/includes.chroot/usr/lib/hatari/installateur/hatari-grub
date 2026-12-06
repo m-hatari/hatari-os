@@ -1,0 +1,56 @@
+#!/bin/sh
+# HATARI : installe GRUB dans le PC installé, à partir des paquets rangés
+# sur la clé (aucun Internet nécessaire). Lancé par l'installateur, avec
+# le dossier du système installé en argument. Version HATARI du script
+# « bootloader-config » de Debian.
+R="$1"
+DEBS=/usr/share/hatari/installateur
+[ -n "$R" ] && [ -d "$R/etc" ] || { echo "HATARI: dossier du système installé introuvable ($R)"; exit 1; }
+export DEBIAN_FRONTEND=noninteractive
+
+installer() {
+  # $1 = grub-pc ou grub-efi-amd64 : paquets du dossier $DEBS/$1, sinon Internet
+  if ls "$DEBS/$1"/*.deb >/dev/null 2>&1; then
+    rm -rf "$R/tmp/hatari-grub"
+    mkdir -p "$R/tmp/hatari-grub"
+    cp "$DEBS/$1"/*.deb "$R/tmp/hatari-grub/"
+    if chroot "$R" sh -c 'dpkg -i /tmp/hatari-grub/*.deb'; then
+      rm -rf "$R/tmp/hatari-grub"
+      echo "HATARI: $1 installé depuis la clé"
+      return 0
+    fi
+    rm -rf "$R/tmp/hatari-grub"
+    echo "HATARI: installation de $1 depuis la clé refusée, essai par Internet"
+  else
+    echo "HATARI: pas de copie de $1 sur la clé, essai par Internet"
+  fi
+  chroot "$R" apt-get -y install "$1"
+}
+
+# Disque chiffré : protéger l'initramfs (il contiendra la clé de déverrouillage)
+case "$(findmnt -n -o SOURCE "$R" 2>/dev/null)" in
+  /dev/mapper/luks*)
+    mkdir -p "$R/etc/initramfs-tools/conf.d"
+    echo "UMASK=0077" > "$R/etc/initramfs-tools/conf.d/initramfs-permissions"
+    echo "HATARI: disque chiffré détecté"
+    ;;
+esac
+
+if [ -d /sys/firmware/efi/efivars ]; then
+  echo "HATARI: PC en mode UEFI"
+  installer grub-efi-amd64 || exit 1
+else
+  echo "HATARI: PC en mode BIOS (ancien)"
+  installer grub-pc || exit 1
+fi
+
+# Proposer Windows au démarrage s'il est présent sur le disque
+if [ -f "$R/etc/default/grub" ]; then
+  if grep -q '^#\?GRUB_DISABLE_OS_PROBER' "$R/etc/default/grub"; then
+    sed -i 's/^#\?GRUB_DISABLE_OS_PROBER=.*/GRUB_DISABLE_OS_PROBER=false/' "$R/etc/default/grub"
+  else
+    echo 'GRUB_DISABLE_OS_PROBER=false' >> "$R/etc/default/grub"
+  fi
+fi
+chroot "$R" update-grub
+exit 0

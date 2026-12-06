@@ -1,0 +1,58 @@
+#!/bin/sh
+# HATARI : installateur graphique (Calamares) en français
+set -e
+chown -R root:root /etc/calamares /usr/lib/hatari/installateur
+chown root:root /usr/local/bin/hatari-installer /usr/local/bin/hatari-installer-icone \
+  /usr/share/applications/hatari-installer.desktop /etc/xdg/autostart/hatari-installer-icone.desktop
+chmod 755 /usr/lib/hatari/installateur/hatari-grub /usr/lib/hatari/installateur/hatari-finitions \
+  /usr/local/bin/hatari-installer /usr/local/bin/hatari-installer-icone
+chmod 644 /usr/share/applications/hatari-installer.desktop /etc/xdg/autostart/hatari-installer-icone.desktop
+find /etc/calamares -type d -exec chmod 755 {} +
+find /etc/calamares -type f -exec chmod 644 {} +
+
+# Le lanceur « Install Debian » de Debian est remplacé par « Installer HATARI »
+rm -f /etc/xdg/autostart/calamares-desktop-icon.desktop
+if [ -f /usr/share/applications/calamares-install-debian.desktop ]; then
+  grep -q '^NoDisplay=true' /usr/share/applications/calamares-install-debian.desktop || \
+    echo 'NoDisplay=true' >> /usr/share/applications/calamares-install-debian.desktop
+fi
+
+# GRUB pour le PC installé : paquets rangés sur la clé, installation sans Internet
+D=/usr/share/hatari/installateur
+rm -rf "$D"
+for p in grub-pc grub-efi-amd64; do
+  mkdir -p "$D/$p"
+  liste="$(apt-get -s -q install "$p" 2>/dev/null | awk '/^Inst /{print $2}')"
+  if [ -z "$liste" ]; then
+    echo "HATARI: ATTENTION $p : apt ne propose rien à installer"
+    continue
+  fi
+  if ! (cd "$D/$p" && apt-get -q -o APT::Sandbox::User=root download $liste >/dev/null 2>&1); then
+    echo "HATARI: ATTENTION téléchargement de $p impossible : il faudra Internet pendant l'installation"
+  fi
+  echo "HATARI: $p prêt pour une installation sans Internet ($(ls "$D/$p" | wc -l) paquet(s) :$(printf ' %s' $liste))"
+done
+chmod -R a+rX "$D"
+
+manque=""
+for c in calamares grub-install update-grub grub-mkconfig os-prober efibootmgr cryptsetup findmnt xhost sudo; do
+  command -v "$c" >/dev/null 2>&1 || manque="$manque $c"
+done
+[ -z "$manque" ] || echo "HATARI: ATTENTION commandes absentes pour l'installateur :$manque"
+modules=""
+for m in welcome locale keyboard partition users summary mount unpackfs dpkg-unsafe-io machineid fstab \
+         localecfg displaymanager networkcfg hwclock services-systemd shellprocess grubcfg bootloader \
+         packages luksbootkeyfile plymouthcfg initramfscfg initramfs dpkg-unsafe-io-undo umount finished; do
+  [ -f "/usr/lib/calamares/modules/$m/module.desc" ] || ls /usr/lib/*/calamares/modules/"$m"/module.desc >/dev/null 2>&1 || modules="$modules $m"
+done
+[ -z "$modules" ] || echo "HATARI: ATTENTION modules de l'installateur absents :$modules"
+if python3 -c 'import yaml' 2>/dev/null; then
+  python3 - <<'PY' || echo "HATARI: ATTENTION fichier de réglage de l'installateur illisible"
+import glob, yaml
+for f in glob.glob("/etc/calamares/**/*.conf", recursive=True) + ["/etc/calamares/branding/hatari/branding.desc"]:
+    yaml.safe_load(open(f, encoding="utf-8"))
+PY
+fi
+sh -n /usr/lib/hatari/installateur/hatari-grub
+sh -n /usr/lib/hatari/installateur/hatari-finitions
+echo "HATARI: installateur prêt ($(dpkg-query -W -f='Calamares ${Version}' calamares 2>/dev/null || echo 'Calamares ABSENT'))"

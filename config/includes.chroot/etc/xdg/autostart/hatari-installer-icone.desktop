@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Icône Installer HATARI
+Exec=hatari-installer-icone
+NoDisplay=true
+StartupNotify=false
+X-GNOME-Autostart-Phase=Initialization

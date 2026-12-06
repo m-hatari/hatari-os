@@ -1,0 +1,15 @@
+# HATARI : installateur graphique (Calamares) et chargeurs de démarrage
+calamares
+calamares-settings-debian
+grub-pc-bin
+grub-efi-amd64-bin
+grub2-common
+grub-efi-amd64-signed
+shim-signed
+efibootmgr
+os-prober
+cryptsetup
+cryptsetup-initramfs
+keyutils
+x11-xserver-utils
+python3-yaml

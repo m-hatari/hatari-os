@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Installer HATARI
+GenericName=Installateur
+Comment=Installer HATARI sur le disque de ce PC
+Exec=hatari-installer
+Icon=hatari
+Terminal=false
+StartupNotify=true
+Categories=System;
+Keywords=installer;installation;disque;calamares;

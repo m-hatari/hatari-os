@@ -1,0 +1,37 @@
+#!/bin/sh
+# HATARI : finitions du PC installé (lancé par l'installateur, après le
+# retrait des paquets du mode essai). Efface ce qui ne sert qu'à la clé.
+R="$1"
+[ -n "$R" ] && [ -d "$R/etc" ] || { echo "HATARI: dossier du système installé introuvable ($R)"; exit 1; }
+
+rm -f "$R/usr/share/applications/hatari-installer.desktop" \
+      "$R/usr/share/applications/calamares-install-debian.desktop" \
+      "$R/etc/xdg/autostart/hatari-installer-icone.desktop" \
+      "$R/etc/xdg/autostart/calamares-desktop-icon.desktop" \
+      "$R/usr/local/bin/hatari-installer" \
+      "$R/usr/local/bin/hatari-installer-icone"
+rm -rf "$R/etc/calamares" "$R/usr/share/hatari/installateur" "$R/usr/lib/hatari/installateur"
+# Le menu ne propose plus « Installer HATARI »
+if [ -f "$R/etc/xdg/xfce4/panel/default.xml" ]; then
+  sed -i '/hatari-installer.desktop/d' "$R/etc/xdg/xfce4/panel/default.xml"
+fi
+# Fuseau Kinshasa : l'installateur règle les nombres et les dates en lingala
+# (ln_CD). Si la langue choisie est le français, on les met en français.
+for f in "$R/etc/default/locale" "$R/etc/locale.conf"; do
+  [ -f "$f" ] || continue
+  if grep -q '^LANG=.*fr_' "$f" && grep -q 'ln_CD' "$f"; then
+    sed -i -e 's/ln_CD\.UTF-8/fr_FR.UTF-8/g' -e 's/ln_CD\.utf8/fr_FR.UTF-8/g' -e 's/ln_CD\([^.A-Za-z_]\|$\)/fr_FR.UTF-8\1/g' "$f"
+    echo "HATARI: nombres et dates en français ($f)"
+    CORRIGE=1
+  fi
+done
+if [ "${CORRIGE:-0}" = 1 ] && [ -f "$R/etc/locale.gen" ]; then
+  grep -q '^fr_FR.UTF-8 UTF-8' "$R/etc/locale.gen" || echo 'fr_FR.UTF-8 UTF-8' >> "$R/etc/locale.gen"
+  chroot "$R" locale-gen >/dev/null 2>&1 || echo "HATARI: ATTENTION locale-gen impossible"
+fi
+# Date d'installation, visible dans /etc/hatari-release
+if [ -f "$R/etc/hatari-release" ] && ! grep -q '^HATARI_INSTALLE=' "$R/etc/hatari-release"; then
+  echo "HATARI_INSTALLE=\"$(date '+%Y-%m-%d %H:%M')\"" >> "$R/etc/hatari-release"
+fi
+echo "HATARI: finitions du PC installé terminées"
+exit 0
