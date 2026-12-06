@@ -23,3 +23,5 @@ config/source
 config/build
 # Regénéré à chaque build
 config/includes.chroot/etc/hatari-release
+cache-clamav/
+config/includes.chroot/var/lib/clamav/

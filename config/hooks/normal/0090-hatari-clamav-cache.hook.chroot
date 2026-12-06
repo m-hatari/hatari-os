@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+# Les signatures copiées depuis la copie locale doivent appartenir à clamav
+if [ -d /var/lib/clamav ] && id clamav >/dev/null 2>&1; then chown -R clamav:clamav /var/lib/clamav; fi
+echo "HATARI: signatures ClamAV de départ : $(du -sh /var/lib/clamav 2>/dev/null | cut -f1)"
