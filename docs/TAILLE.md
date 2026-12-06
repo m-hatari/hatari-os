@@ -1,10 +1,10 @@
-# Taille de l'ISO HATARI (2026-12-06 12:42)
+# Taille de l'ISO HATARI (2026-12-06 14:33)
 
-- ISO : 1.1G
-- Système compressé (filesystem.squashfs) : 966M
+- ISO : 1.3G
+- Système compressé (filesystem.squashfs) : 1.1G
 - Paquets installés : 865
 - Firmware (paquets firmware-*, non compressé) : 541 Mo
-- Signatures ClamAV : 8.0K
+- Signatures ClamAV : 108M
 
 Les 20 plus gros paquets (Mo, non compressé) :
 
