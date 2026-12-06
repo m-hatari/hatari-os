@@ -1,4 +1,4 @@
-# Taille de l'ISO HATARI (2026-12-06 14:33)
+# Taille de l'ISO HATARI (2026-12-06 15:53)
 
 - ISO : 1.3G
 - Système compressé (filesystem.squashfs) : 1.1G
