@@ -1,3 +1,7 @@
 Package: exim4* postfix* sendmail*
 Pin: release a=*
 Pin-Priority: -1
+
+Package: ukui-polkit
+Pin: release a=*
+Pin-Priority: -1

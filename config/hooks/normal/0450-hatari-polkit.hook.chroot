@@ -1,0 +1,38 @@
+#!/bin/sh
+# HATARI : fenêtre de mot de passe administrateur (agent polkit) pour XFCE
+set -e
+AGENT=""
+for p in mate-polkit lxpolkit; do
+  if dpkg-query -W -f='${db:Status-Abbrev}' "$p" 2>/dev/null | grep -q '^ii'; then
+    AGENT="$(dpkg -L "$p" | grep -E '/polkit-mate-authentication-agent-1$|/lxpolkit$' | head -1)"
+    [ -n "$AGENT" ] && break
+  fi
+done
+if [ -z "$AGENT" ] || [ ! -x "$AGENT" ]; then
+  echo "HATARI: ATTENTION aucune fenêtre de mot de passe (agent polkit) trouvée"
+  exit 0
+fi
+# L'agent démarre-t-il déjà sous XFCE avec le fichier fourni par le paquet ?
+deja=0
+for f in /etc/xdg/autostart/*.desktop; do
+  [ -f "$f" ] || continue
+  grep -q "$(basename "$AGENT")" "$f" || continue
+  if ! grep -q '^OnlyShowIn=' "$f" || grep -q '^OnlyShowIn=.*XFCE' "$f"; then
+    grep -q '^NotShowIn=.*XFCE' "$f" || deja=1
+  fi
+done
+if [ "$deja" = 0 ]; then
+  cat > /etc/xdg/autostart/hatari-polkit.desktop <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=HATARI : fenêtre de mot de passe administrateur
+Exec=$AGENT
+OnlyShowIn=XFCE;
+NoDisplay=true
+DESKTOP
+  chmod 644 /etc/xdg/autostart/hatari-polkit.desktop
+fi
+if dpkg-query -W -f='${db:Status-Abbrev}' ukui-polkit 2>/dev/null | grep -q '^ii'; then
+  echo "HATARI: ATTENTION ukui-polkit est encore installé"
+fi
+echo "HATARI: fenêtre de mot de passe : $AGENT (démarrage XFCE : $( [ "$deja" = 1 ] && echo 'fichier du paquet' || echo 'fichier HATARI'))"
