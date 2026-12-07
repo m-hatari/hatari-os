@@ -25,3 +25,5 @@ config/build
 config/includes.chroot/etc/hatari-release
 cache-clamav/
 config/includes.chroot/var/lib/clamav/
+*.qcow2
+*.fd
