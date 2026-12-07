@@ -19,3 +19,4 @@
 - 2026-12-06 23:51 : build minimal OK, ISO 1.4G, SHA256 8b028362ad132b56
 - 2026-12-07 06:26 : build minimal OK, ISO 1.5G, SHA256 98d063e9bdabd2f7
 - 2026-12-07 09:00 : Étape 15, code publié sur https://github.com/m-hatari/hatari-os
+- 2026-12-07 09:33 : Étape 16, ISO 1.0 publiée (SHA256 98d063e9bdabd2f7), site https://m-hatari.github.io/hatari-os/

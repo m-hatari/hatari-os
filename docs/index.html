@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HATARI OS : la sécurité simple pour les PME</title>
+<meta name="description" content="HATARI OS : système Linux défensif, léger et hors-ligne, en français, pour les PME d'Afrique francophone. Basé sur Debian 13.">
+<meta property="og:title" content="HATARI OS">
+<meta property="og:description" content="La sécurité simple pour les PME. Système Linux défensif, en français, qui fonctionne sans Internet.">
+<meta property="og:image" content="img/logo.png">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<style>
+:root{--fond:#0a1512;--carte:#10211c;--bord:#1d3a30;--vert:#2e9e6b;--vert-clair:#4fd18f;--texte:#e8f2ee;--doux:#9fb8ae}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;overflow-x:hidden;background:var(--fond);color:var(--texte);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
+a{color:var(--vert-clair)}
+.page{max-width:1080px;margin:0 auto;padding:0 22px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+nav .marque{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.18em;color:var(--texte);text-decoration:none}
+nav .marque img{width:34px;height:34px;border-radius:8px}
+nav .liens a{color:var(--doux);text-decoration:none;margin-left:22px;font-size:15px}
+nav .liens a:hover{color:var(--texte)}
+.hero{position:relative;text-align:center;padding:70px 0 60px}
+.hero::before{content:"";position:absolute;left:50%;top:-60px;width:900px;max-width:100vw;transform:translateX(-50%);height:560px;background:radial-gradient(closest-side,rgba(46,158,107,.35),transparent);z-index:-1}
+.hero img.logo{width:120px;height:120px;border-radius:26px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+h1{font-size:clamp(40px,7vw,68px);letter-spacing:.14em;margin:22px 0 6px}
+.slogan{font-size:clamp(19px,2.6vw,24px);color:var(--vert-clair);margin:0 0 14px}
+.intro{max-width:680px;margin:0 auto 34px;color:var(--doux)}
+.bouton{display:inline-block;background:linear-gradient(135deg,#36b87c,#24805a);color:#fff;text-decoration:none;font-weight:700;padding:16px 34px;border-radius:14px;box-shadow:0 10px 30px rgba(46,158,107,.35);transition:transform .15s}
+.bouton:hover{transform:translateY(-2px)}
+.bouton small{display:block;font-weight:400;font-size:13px;opacity:.85}
+.secondaire{display:inline-block;margin-left:14px;color:var(--texte);text-decoration:none;padding:16px 26px;border:1px solid var(--bord);border-radius:14px}
+.secondaire:hover{border-color:var(--vert)}
+.pastilles{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:30px}
+.pastilles span{background:var(--carte);border:1px solid var(--bord);padding:6px 14px;border-radius:99px;font-size:14px;color:var(--doux)}
+section{padding:60px 0}
+h2{font-size:32px;margin:0 0 8px;text-align:center}
+.sous-titre{text-align:center;color:var(--doux);margin:0 0 36px}
+.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.carte{background:var(--carte);border:1px solid var(--bord);border-radius:18px;padding:22px}
+.carte .icone{font-size:30px}
+.carte h3{margin:10px 0 6px;font-size:18px}
+.carte p{margin:0;color:var(--doux);font-size:15px}
+.captures{display:grid;grid-template-columns:2fr 1fr;gap:18px;align-items:start}
+.captures figure{margin:0}
+.captures img{width:100%;border-radius:14px;border:1px solid var(--bord);display:block}
+.captures figcaption{color:var(--doux);font-size:14px;margin-top:8px;text-align:center}
+.colonne{display:grid;gap:18px}
+ol.etapes{counter-reset:e;list-style:none;padding:0;max-width:760px;margin:0 auto}
+ol.etapes li{counter-increment:e;position:relative;padding:4px 0 22px 62px}
+ol.etapes li::before{content:counter(e);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:12px;background:var(--vert);color:#fff;font-weight:800;display:grid;place-items:center}
+ol.etapes h3{margin:6px 0 4px;font-size:18px}
+ol.etapes p{margin:0;color:var(--doux)}
+code,pre{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:14px}
+code{background:#0d1c18;border:1px solid var(--bord);padding:1px 6px;border-radius:6px;word-break:break-all}
+pre{background:#0d1c18;border:1px solid var(--bord);padding:14px;border-radius:12px;overflow-x:auto;color:var(--texte)}
+.verif{max-width:760px;margin:0 auto}
+table{width:100%;border-collapse:collapse;margin:10px 0}
+td{padding:9px 6px;border-bottom:1px solid var(--bord);vertical-align:top}
+td:first-child{color:var(--doux);width:38%}
+.anglais{background:var(--carte);border:1px solid var(--bord);border-radius:18px;padding:28px;max-width:860px;margin:0 auto}
+footer{border-top:1px solid var(--bord);padding:30px 0 50px;color:var(--doux);font-size:14px;text-align:center}
+@media (max-width:560px){nav .liens{display:none}}
+@media (max-width:760px){.captures{grid-template-columns:1fr}nav .liens a{margin-left:12px}.secondaire{margin:14px 0 0}}
+</style>
+</head>
+<body>
+<div class="page">
+<nav>
+  <a class="marque" href="#"><img src="img/logo.png" alt="">HATARI</a>
+  <div class="liens"><a href="#fonctions">Fonctions</a><a href="#installer">Installer</a><a href="https://github.com/m-hatari/hatari-os">Code source</a><a href="#english">English</a></div>
+</nav>
+
+<header class="hero">
+  <img class="logo" src="img/logo.png" alt="Logo HATARI">
+  <h1>HATARI OS</h1>
+  <p class="slogan">La sécurité simple pour les PME</p>
+  <p class="intro">Un système complet, défensif et léger, entièrement en français, pensé pour les petites
+  entreprises d'Afrique francophone. Il protège tes ordinateurs dès le premier démarrage, même sans Internet.</p>
+  <a class="bouton" href="https://github.com/m-hatari/hatari-os/releases/download/v1.0/hatari-os-1.0-amd64.iso">Télécharger HATARI OS 1.0<small>Image ISO 64 bits · 1,4 Go · 07/12/2026</small></a>
+  <a class="secondaire" href="#installer">Comment l'installer ?</a>
+  <div class="pastilles"><span>Basé sur Debian 13</span><span>100 % en français</span><span>Fonctionne hors-ligne</span><span>Libre et gratuit (GPL-3.0)</span></div>
+</header>
+
+<section id="fonctions">
+  <h2>Ce que HATARI fait pour toi</h2>
+  <p class="sous-titre">Tout est prêt et actif dès l'installation. Pas besoin d'être informaticien.</p>
+  <div class="grille">
+    <div class="carte"><div class="icone">🛡️</div><h3>Pare-feu actif</h3><p>Les connexions entrantes sont bloquées dès le démarrage.</p></div>
+    <div class="carte"><div class="icone">🦠</div><h3>HATARI Sentinelle</h3><p>Chaque clé USB branchée est analysée par l'antivirus, avec une alerte claire.</p></div>
+    <div class="carte"><div class="icone">📡</div><h3>Surveillance du réseau</h3><p>Tu es prévenu quand un appareil inconnu apparaît sur ton réseau.</p></div>
+    <div class="carte"><div class="icone">💾</div><h3>Sauvegarde chiffrée</h3><p>Tes documents copiés sur une clé USB, chiffrés, avec test de restauration.</p></div>
+    <div class="carte"><div class="icone">🔐</div><h3>Coffre-fort</h3><p>Un dossier chiffré pour tes fichiers sensibles, et KeePassXC pour tes mots de passe.</p></div>
+    <div class="carte"><div class="icone">📊</div><h3>État du poste</h3><p>Un tableau de bord simple : vert, tout va bien. Rouge, il faut agir.</p></div>
+    <div class="carte"><div class="icone">🎓</div><h3>HATARI Academy</h3><p>5 modules de formation à la cybersécurité en français, avec quiz, sans Internet.</p></div>
+    <div class="carte"><div class="icone">💿</div><h3>Installation facile</h3><p>Un installateur en français, sans Internet. Disque chiffré possible, Windows conservé.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Aperçu</h2>
+  <p class="sous-titre">Un bureau léger et moderne, qui tourne aussi sur des PC modestes.</p>
+  <div class="captures">
+    <figure><img src="img/bureau.jpg" alt="Bureau HATARI" loading="lazy"><figcaption>Le bureau HATARI</figcaption></figure>
+    <div class="colonne">
+      <figure><img src="img/installation.jpg" alt="Installateur HATARI" loading="lazy"><figcaption>L'installateur en français</figcaption></figure>
+      <figure><img src="img/coffre.jpg" alt="Coffre-fort HATARI" loading="lazy"><figcaption>Le coffre-fort chiffré</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="installer">
+  <h2>Installer HATARI en 4 étapes</h2>
+  <p class="sous-titre">Il te faut une clé USB de 4 Go et 20 minutes.</p>
+  <ol class="etapes">
+    <li><h3>Télécharge l'ISO</h3><p><a href="https://github.com/m-hatari/hatari-os/releases/download/v1.0/hatari-os-1.0-amd64.iso">hatari-os-1.0-amd64.iso</a> (1,4 Go). Vérifie-la ensuite (voir plus bas).</p></li>
+    <li><h3>Prépare la clé USB</h3><p>Sous Windows, utilise <a href="https://rufus.ie/fr/">Rufus</a> ou <a href="https://etcher.balena.io/">balenaEtcher</a>. Si Rufus te le demande, choisis « Écrire en mode Image DD ». Attention : la clé sera effacée.</p></li>
+    <li><h3>Démarre sur la clé</h3><p>Allume le PC en appuyant sur la touche du menu de démarrage (souvent F12, F9, F11 ou Échap), puis choisis la clé USB.</p></li>
+    <li><h3>Essaie, puis installe</h3><p>HATARI s'ouvre en mode essai. Quand tu es prêt, double-clique « Installer HATARI » sur le bureau et laisse-toi guider.</p></li>
+  </ol>
+</section>
+
+<section>
+  <div class="verif">
+    <h2>Vérifier le fichier téléchargé</h2>
+    <p class="sous-titre">Pour être sûr que l'ISO est complète et vient bien de HATARI.</p>
+    <table>
+      <tr><td>Empreinte SHA256</td><td><code>98d063e9bdabd2f7614551db981ad9ce7dce5c73e0bc380a923f7d313d7890af</code></td></tr>
+      <tr><td>Clé de signature</td><td><code>54BFE72D39B5E3D26AD285FC02C92D22183342D7</code></td></tr>
+      <tr><td>Fichiers</td><td><a href="https://github.com/m-hatari/hatari-os/releases/download/v1.0/SHA256SUMS">SHA256SUMS</a> · <a href="https://github.com/m-hatari/hatari-os/releases/download/v1.0/SHA256SUMS.asc">SHA256SUMS.asc</a> · <a href="hatari-signature.asc">clé publique</a></td></tr>
+    </table>
+    <p><strong>Sous Windows</strong> (PowerShell, dans le dossier Téléchargements) :</p>
+<pre>certutil -hashfile hatari-os-1.0-amd64.iso SHA256</pre>
+    <p><strong>Sous Linux</strong>, avec la signature :</p>
+<pre>gpg --import hatari-signature.asc
+gpg --verify SHA256SUMS.asc SHA256SUMS
+sha256sum -c SHA256SUMS</pre>
+    <p>Le résultat doit être identique à l'empreinte ci-dessus, et gpg doit afficher « Bonne signature de HATARI OS ».</p>
+  </div>
+</section>
+
+<section>
+  <h2>Configuration conseillée</h2>
+  <p class="sous-titre">PC 64 bits (x86-64), BIOS ou UEFI · 4 Go de mémoire (2 Go minimum) · 15 Go de disque · clé USB de 4 Go</p>
+</section>
+
+<section id="english">
+  <div class="anglais">
+    <h2>English</h2>
+    <p><strong>HATARI OS</strong> is a lightweight, defensive, offline-first Linux distribution based on Debian 13,
+    fully in French, built for small businesses in French-speaking Africa. It ships an active firewall, automatic
+    antivirus scanning of USB drives, network device alerts, encrypted backups, an encrypted vault with KeePassXC,
+    offline cybersecurity training (HATARI Academy) and a French graphical installer that works without Internet.</p>
+    <p><a href="https://github.com/m-hatari/hatari-os/releases/download/v1.0/hatari-os-1.0-amd64.iso">Download HATARI OS 1.0</a> (64-bit ISO, 1,4 Go) ·
+    <a href="https://github.com/m-hatari/hatari-os">Source code</a> · License: GPL-3.0</p>
+  </div>
+</section>
+
+<footer>
+  HATARI OS 1.0 · Libre (GPL-3.0) · <a href="https://github.com/m-hatari/hatari-os">Code source sur GitHub</a><br>
+  Basé sur Debian. HATARI OS n'est pas un produit officiel du projet Debian.
+</footer>
+</div>
+</body>
+</html>

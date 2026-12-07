@@ -1,4 +1,5 @@
 <!-- hatari-readme : fichier écrit par l'étape 15, peut être modifié -->
+<p align="center"><img src="docs/img/logo.png" alt="HATARI" width="128"></p>
 
 # HATARI OS
 
@@ -32,8 +33,12 @@ Bureau XFCE léger avec thème sombre, fonctionne sur des PC modestes.
 
 ## Télécharger
 
-L'image ISO sera publiée dans les [Releases](../../releases), avec son empreinte SHA256
-et sa signature.
+**[Télécharger HATARI OS 1.0](https://github.com/m-hatari/hatari-os/releases/download/v1.0/hatari-os-1.0-amd64.iso)** (ISO 64 bits, 1,4 Go)
+
+Site web et guide d'installation : https://m-hatari.github.io/hatari-os/
+
+Empreinte SHA256 : `98d063e9bdabd2f7614551db981ad9ce7dce5c73e0bc380a923f7d313d7890af`  
+Clé de signature : `54BFE72D39B5E3D26AD285FC02C92D22183342D7` ([CLE-SIGNATURE.asc](CLE-SIGNATURE.asc))
 
 ## Construire l'ISO soi-même
 
